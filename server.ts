@@ -120,15 +120,15 @@ const redis = createRedisClient('server');
     const table = result[0]?.table_exists;
 
     if (!table) {
-      await db.query('SET session_replication_role = replica;');
-
+      // No "SET session_replication_role" here: managed Postgres (Render etc.)
+      // forbids it for non-superusers, and the database is empty at this point,
+      // so there is no data for foreign-key checks to block.
       await db.sync({
         force: true,
         alter: false,
         logging: process.env.SERVER_MODE === 'LIVE' ? false : false,
       });
 
-      await db.query('SET session_replication_role = DEFAULT;');
       console.log(`✅ Table created!`)
     }
 

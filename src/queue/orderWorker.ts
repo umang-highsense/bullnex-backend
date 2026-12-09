@@ -2,7 +2,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import { Worker } from 'bullmq';
-import IORedis from 'ioredis';
+import { createRedisClient } from '../config/redisClient';
 import { Users } from '../models/users';
 import redis from '../config/redis';
 import { Order } from '../models/order';
@@ -35,20 +35,9 @@ import { ManualTrading } from '../models/manual_trading';
 import { OtherDetailsScripts } from '../models/other_details_scripts';
 let BROKERAGE = 0;
 
-const connection = new IORedis({
-    host: process.env.REDIS_HOST,
-    port: Number(process.env.REDIS_PORT),
-    ...(process.env.SOCKET_IO_TLS_LIVE != "LOCAL" ? { tls: {} } : {}),
-    maxRetriesPerRequest: null
-});
+const connection = createRedisClient('worker', { maxRetriesPerRequest: null });
 
-
-const sub = new IORedis({
-    host: process.env.REDIS_HOST,
-    port: Number(process.env.REDIS_PORT),
-    ...(process.env.SOCKET_IO_TLS_LIVE != "LOCAL" ? { tls: {} } : {}),
-    maxRetriesPerRequest: null
-});;
+const sub = createRedisClient('worker-sub', { maxRetriesPerRequest: null });
 
 sub.subscribe("stock_updates", (err, count) => {
     if (err) {

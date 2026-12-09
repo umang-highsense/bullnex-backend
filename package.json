@@ -8,12 +8,13 @@
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "rimraf dist && tsc",
-    "start": "nodemon server.ts ",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc",
+    "start": "node dist/server.js",
     "dev": "nodemon server.ts",
     "autologin": "ts-node kiteautologin.ts",
     "worker": "nodemon src/queue/orderWorker.ts",
-    "dev:all": "concurrently \"npm run dev\" \"npm run worker\""
+    "dev:all": "concurrently \"npm run dev\" \"npm run worker\"",
+    "start:worker": "node dist/src/queue/orderWorker.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.901.0",

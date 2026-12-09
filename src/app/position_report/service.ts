@@ -15,14 +15,9 @@ import { db } from "../../config/db";
 import valanService from '../valan/service'
 import redis from "../../config/redis";
 import { BfCfQueue, BfCfQueueEvents, BfCfQueueEventsReady, orderQueue, orderQueueEvents, orderQueueEventsReady } from "../../queue/orderQueue";
-import IORedis from 'ioredis';
+import { createRedisClient } from '../../config/redisClient';
 
-const connection = new IORedis({
-  host: process.env.REDIS_HOST,
-  port: Number(process.env.REDIS_PORT),
-  ...(process.env.SOCKET_IO_TLS_LIVE != "LOCAL" ? { tls: {} } : {}),
-  maxRetriesPerRequest: null
-});
+const connection = createRedisClient('position', { maxRetriesPerRequest: null });
 class PositionService {
 
   async getPositionService(req: any) {

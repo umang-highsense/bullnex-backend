@@ -61,6 +61,8 @@ import rolePermissionRoute from './src/app/role_permission/router';
 // import appLogsRoute from './src/app/app/logs/router'; // TODO: module missing
 import fileRoute from './src/app/file/router';
 import './src/app/cron/cron.service';
+import healthRoute from './src/app/health/router';
+import './src/app/health/health.service';
 
 import requestIp from 'request-ip';
 import net from 'net';
@@ -100,19 +102,12 @@ app.addHook('onRequest', (request: any, reply, done) => {
   done();
 });
 
-import Redis from 'ioredis'
+import { createRedisClient } from './src/config/redisClient'
 import { Order } from './src/models/order';
 const socketIOPort = 5050
 
-const redis = new Redis({
-  host: process.env.REDIS_HOST,
-  port: Number(process.env.REDIS_PORT),
-  ...(process.env.SOCKET_IO_TLS_LIVE != "LOCAL" ? { tls: {} } : {}),
-});
-redis.on('connect', () => console.log('✅ Redis connected'));
-redis.on('ready', () => console.log('🚀 Redis ready'));
-redis.on('error', (err) => console.error('Redis error:', err));
-console.log('Subscribing to Redis channel...');
+// Redis is optional for starting the server (see src/config/redisClient.ts)
+const redis = createRedisClient('server');
 
 (async () => {
   try {
@@ -159,6 +154,7 @@ app.register(cors, {
 });
 
 app.register(multipart);
+app.register(healthRoute, { prefix: '/api' });
 app.register(watchlistRoute, { prefix: '/api/watchlist' });
 app.register(orderRoute, { prefix: '/api/order' });
 app.register(positionRoute, { prefix: '/api/position' });
@@ -219,14 +215,12 @@ app.register(appQuantitySettingRoute, { prefix: '/app/api/quantity-setting' });
 //   port: Number(process.env.REDIS_PORT),
 // });
 
-const subscriber = new Redis({
-  host: process.env.REDIS_HOST,
-  port: Number(process.env.REDIS_PORT),
-  ...(process.env.SOCKET_IO_TLS_LIVE != "LOCAL" ? { tls: {} } : {}),
-});
+// maxRetriesPerRequest: null -> the subscribe waits until Redis is reachable instead of failing
+const subscriber = createRedisClient('subscriber', { maxRetriesPerRequest: null });
 console.log('Connecting to Redis:', process.env.REDIS_HOST, process.env.REDIS_PORT);
 
-subscriber.subscribe("stock_updates", () => {
+subscriber.subscribe("stock_updates", (err) => {
+  if (err) return console.warn("⚠️  Could not subscribe to Redis channel stock_updates:", err.message);
   console.log("Subscribed to Redis channel: stock_updates");
 });
 const httpServer = createServer(app as any);

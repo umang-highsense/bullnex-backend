@@ -116,11 +116,11 @@ const uat_config = {
 
 const live_config = {
     DATABASE: {
-        NAME: process.env.DB_LIVE_NAME || 'bullnex',
-        USER: process.env.DB_LIVE_USER || 'root',
-        PASSWORD: process.env.DB_LIVE_PASSWORD || '',
-        HOST: process.env.DB_LIVE_HOST || 'localhost',
-        PORT: process.env.DB_LIVE_PORT || 3306
+        NAME: process.env.DB_NAME || 'bullnex',
+        USER: process.env.DB_USER || 'root',
+        PASSWORD: process.env.DB_PASSWORD || '',
+        HOST: process.env.DB_HOST || 'localhost',
+        PORT: process.env.DB_PORT || 3306
     },
     IMAGE_BASE_URL: process.env.IMAGE_BASE_URL_LIVE,
     WEB_LINK: process.env.WEB_LINK_LIVE,

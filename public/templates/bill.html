@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ledger Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border: 2px solid #666;
+        }
+        .print-btn {
+            background-color: #c9a635;
+            color: white;
+            padding: 8px 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .title {
+            text-align: center;
+            color: blue;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #666;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #d4c190;
+            font-weight: bold;
+            text-align: center;
+        }
+        .opening-balance {
+            background-color: white;
+            font-weight: bold;
+            text-align: center;
+        }
+        .total-row {
+            background-color: #a8d5ff;
+            font-weight: bold;
+        }
+        .closing-balance {
+            background-color: #a8d5ff;
+            font-weight: bold;
+            text-align: right;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-center {
+            text-align: center;
+        }
+        a {
+            color: blue;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="print-btn" onclick="window.print()">PRINT</button>
+        
+        <div class="header">
+            <div><strong id="admin">ADMIN</strong></div>
+            <div class="title">Ledger Report</div>
+            <div><strong>Run Date / Time : <span id="runDateTime">12/09/2024 10:09:31</span></strong></div>
+        </div>
+        
+        <div class="info-row">
+            <span>Period : <span id="period">10/09/2024 - 12/09/2024</span></span>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Client Name / Code</th>
+                    <th>Tr Date</th>
+                    <th>Book Name</th>
+                    <th>V No</th>
+                    <th>Remarks</th>
+                    <th>Debit</th>
+                    <th>Credit</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // ========== CONFIGURATION DATA ==========
+        const reportConfig = {
+            admin: "ADMIN",
+            runDateTime: "12/09/2024 10:09:31",
+            period: "10/09/2024 - 12/09/2024",
+            clientCode: "TEST04-SARA",
+            openingBalance: "0.00"
+        };
+
+        // ========== TRANSACTION DATA ==========
+        const transactions = [
+            {
+                date: "10/09/2024",
+                bookName: "CASH",
+                vNo: "1725957988",
+                remark: "Deposit 500000 at 10-09-2024 02:16:28 PM",
+                debit: "0.00",
+                credit: "500,000.00",
+                balance: "500,000.00 CR"
+            },
+            {
+                date: "10/09/2024",
+                bookName: "BILL",
+                vNo: "94",
+                remark: "Settlement No : Close Auto Intraday of NIFTY 24200 PE 26SEP2024",
+                remarkLink: "#",
+                debit: "4,250.00",
+                credit: "0.00",
+                balance: "495,750.00 CR"
+            },
+            {
+                date: "10/09/2024",
+                bookName: "BILL",
+                vNo: "92",
+                remark: "Settlement No : Close Auto Intraday of NIFTY 24400 PE 26SEP2024",
+                remarkLink: "#",
+                debit: "8,125.00",
+                credit: "0.00",
+                balance: "487,625.00 CR"
+            },
+            {
+                date: "10/09/2024",
+                bookName: "BILL",
+                vNo: "105",
+                remark: "Settlement No : Close Auto Intraday of NIFTY 24400 PE 26SEP2024",
+                remarkLink: "#",
+                debit: "12,000.00",
+                credit: "0.00",
+                balance: "475,625.00 CR"
+            },
+            {
+                date: "10/09/2024",
+                bookName: "BILL",
+                vNo: "90",
+                remark: "Settlement No : Close Auto Intraday of BANKNIFTY 50000 PE 25SEP2024",
+                remarkLink: "#",
+                debit: "8,700.00",
+                credit: "0.00",
+                balance: "466,925.00 CR"
+            },
+            {
+                date: "11/09/2024",
+                bookName: "BILL",
+                vNo: "99",
+                remark: "Settlement No : Delivery SquareOff of ABB 26SEP2024",
+                remarkLink: "#",
+                debit: "0.00",
+                credit: "469,375.00",
+                balance: "936,300.00 CR"
+            },
+            {
+                date: "11/09/2024",
+                bookName: "BILL",
+                vNo: "102",
+                remark: "Settlement No : Delivery SquareOff of BANKNIFTY 25SEP2024",
+                remarkLink: "#",
+                debit: "0.00",
+                credit: "64,500.00",
+                balance: "1,000,800.00 CR"
+            },
+            {
+                date: "11/09/2024",
+                bookName: "BILL",
+                vNo: "89",
+                remark: "Settlement No : Delivery SquareOff of NIFTY 26SEP2024",
+                remarkLink: "#",
+                debit: "33,196.00",
+                credit: "0.00",
+                balance: "967,604.00 CR"
+            },
+            {
+                date: "12/09/2024",
+                bookName: "BILL",
+                vNo: "108",
+                remark: "Settlement No : Exit M2M of BHARTIARTL 26SEP2024",
+                remarkLink: "#",
+                debit: "0.00",
+                credit: "5,723.75",
+                balance: "973,327.75 CR"
+            },
+            {
+                date: "12/09/2024",
+                bookName: "BILL",
+                vNo: "109",
+                remark: "Settlement No : Exit M2M of NIFTY 26SEP2024",
+                remarkLink: "#",
+                debit: "2,150.00",
+                credit: "0.00",
+                balance: "971,177.75 CR"
+            },
+            {
+                date: "12/09/2024",
+                bookName: "BILL",
+                vNo: "89",
+                remark: "Settlement No : Exit M2M of NIFTY 26SEP2024",
+                remarkLink: "#",
+                debit: "131,328.00",
+                credit: "0.00",
+                balance: "839,849.75 CR"
+            },
+            {
+                date: "12/09/2024",
+                bookName: "BILL",
+                vNo: "107",
+                remark: "Settlement No : Exit M2M of ABB 26SEP2024",
+                remarkLink: "#",
+                debit: "44,187.50",
+                credit: "0.00",
+                balance: "795,662.25 CR"
+            },
+            {
+                date: "12/09/2024",
+                bookName: "BILL",
+                vNo: "95",
+                remark: "Settlement No : Exit M2M of BANKNIFTY 49500 PE 25SEP2024",
+                remarkLink: "#",
+                debit: "25,275.00",
+                credit: "0.00",
+                balance: "770,387.25 CR"
+            },
+            {
+                date: "12/09/2024",
+                bookName: "BILL",
+                vNo: "91",
+                remark: "Settlement No : Exit M2M of BANKNIFTY 49500 PE 25SEP2024",
+                remarkLink: "#",
+                debit: "237,750.00",
+                credit: "0.00",
+                balance: "532,637.25 CR"
+            },
+            {
+                date: "12/09/2024",
+                bookName: "BILL",
+                vNo: "103",
+                remark: "Settlement No : Exit M2M of BANKNIFTY 49000 PE 25SEP2024",
+                remarkLink: "#",
+                debit: "15,825.00",
+                credit: "0.00",
+                balance: "516,812.25 CR"
+            },
+            {
+                date: "12/09/2024",
+                bookName: "BILL",
+                vNo: "96",
+                remark: "Settlement No : Exit M2M of BANKNIFTY 49000 PE 25SEP2024",
+                remarkLink: "#",
+                debit: "17,550.00",
+                credit: "0.00",
+                balance: "499,262.25 CR"
+            },
+            {
+                date: "12/09/2024",
+                bookName: "BILL",
+                vNo: "111",
+                remark: "Settlement No : Exit M2M of NIFTY 26SEP2024",
+                remarkLink: "#",
+                debit: "4,222.50",
+                credit: "0.00",
+                balance: "495,039.75 CR"
+            }
+        ];
+
+        // ========== TOTALS ==========
+        const totals = {
+            debit: "-544,559.00",
+            credit: "1,039,598.75",
+            closingBalance: "495,039.75 CR"
+        };
+
+        // ========== RENDER FUNCTION ==========
+        function renderReport() {
+            // Update header info
+            document.getElementById('admin').textContent = reportConfig.admin;
+            document.getElementById('runDateTime').textContent = reportConfig.runDateTime;
+            document.getElementById('period').textContent = reportConfig.period;
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            // Opening Balance Row
+            const openingRow = `
+                <tr>
+                    <td colspan="5"><strong>${reportConfig.clientCode}</strong></td>
+                    <td colspan="2" class="opening-balance">Opening Balance</td>
+                    <td class="text-right"><strong>${reportConfig.openingBalance}</strong></td>
+                </tr>
+            `;
+            tbody.innerHTML += openingRow;
+
+            // Transaction Rows
+            transactions.forEach((txn, index) => {
+                const remarkContent = txn.remarkLink 
+                    ? `Settlement No : <a href="${txn.remarkLink}">${txn.remark.replace('Settlement No : ', '')}</a>`
+                    : txn.remark;
+
+                const row = `
+                    <tr>
+                        ${index === 0 ? `<td rowspan="${transactions.length + 1}"></td>` : ''}
+                        <td>${txn.date}</td>
+                        <td class="text-center" style="color: red;"><strong>${txn.bookName}</strong></td>
+                        <td>${txn.vNo}</td>
+                        <td>${remarkContent}</td>
+                        <td class="text-right">${txn.debit}</td>
+                        <td class="text-right">${txn.credit}</td>
+                        <td class="text-right">${txn.balance}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+
+            // Total Row
+            const totalRow = `
+                <tr class="total-row">
+                    <td colspan="5" class="text-right"><strong>Total</strong></td>
+                    <td class="text-right">${totals.debit}</td>
+                    <td class="text-right">${totals.credit}</td>
+                    <td></td>
+                </tr>
+            `;
+            tbody.innerHTML += totalRow;
+
+            // Closing Balance Row
+            const closingRow = `
+                <tr class="closing-balance">
+                    <td colspan="6"><strong>Closing Balance</strong></td>
+                    <td colspan="2" class="text-right"><strong>${totals.closingBalance}</strong></td>
+                </tr>
+            `;
+            tbody.innerHTML += closingRow;
+        }
+
+        // ========== INITIALIZE ==========
+        renderReport();
+    </script>
+</body>
+</html>
